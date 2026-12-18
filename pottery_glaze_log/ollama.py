@@ -3,22 +3,32 @@
 import json
 import os
 import urllib.error
-import urllib.parse
+import urllib.request
 
-DEFAULT_OLLAMA_URL = "https://o.lms.ai"
-ENDPOINT_PARAM = "/v1/chat/completions"
-
-def get_endpoint_url():
-    return DEFAULT_OLLAMA_URL + ENDPOINT_PARAM
+DEFAULT_OLLAMA_URL = "http://localhost:11434"
+ENDPOINT_SUFFIX = "/v1/chat/completions"
 
 
-def troubleshoot(defect: str, cone: int) -> None:
+def get_endpoint_url(base_url=None):
+    """Return the full chat-completions URL, using base_url or OLLAMA_URL or the Ollama default."""
+    if base_url is None:
+        base_url = os.environ.get("OLLAMA_URL", DEFAULT_OLLAMA_URL)
+    return base_url.rstrip("/") + ENDPOINT_SUFFIX
+
+
+def troubleshoot(defect: str, cone: int, base_url=None) -> None:
     """Suggest what might cause a glaze defect by asking the local Ollama endpoint.
-    
-    No API key is required; the default endpoint is https://o.lms.ai.
-    Falls back to plain guidance if the request cannot be reached."""
-    url = get_endpoint_url()
-    payload = json.dumps({"model": "gpt-4o-mini", "messages": [{"role": "user", "content": f"Glaze defect: {defect} on cone {cone}. What could have caused this?"}]}).encode("utf-8")
+
+    No API key is required. The endpoint can be overridden via base_url,
+    OLLAMA_URL, or defaults to the Ollama default (http://localhost:11434).
+    Falls back to plain local guidance if the request cannot be reached."""
+    url = get_endpoint_url(base_url)
+    payload = json.dumps({
+        "model": "gpt-4o-mini",
+        "messages": [
+            {"role": "user", "content": f"Glaze defect: {defect} on cone {cone}. What could have caused this?"}
+        ],
+    }).encode("utf-8")
     try:
         req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"}, method="POST")
         with urllib.request.urlopen(req, timeout=15) as resp:
@@ -43,7 +53,8 @@ def _local_guidance(defect: str, cone: int) -> None:
 
 if __name__ == "__main__":
     import sys
-    if len(sys.argv) >= 3:
-        troubleshoot(sys.argv[2], int(sys.argv[3]))
+    if len(sys.argv) >= 4:
+        base_url = sys.argv[3] if len(sys.argv) > 3 else None
+        troubleshoot(sys.argv[2], int(sys.argv[1]), base_url)
     else:
-        print("Ollama troubleshooting helper. Set OLLAMA_URL env var to change default endpoint.")
+        print("Usage: python3 -m pottery_glaze_log.ollama <defect> <cone> [endpoint]")

@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pottery-glaze-log"
+version = "0.1.0"
+description = "CLI for ceramic artists logging glaze tests, firing cycles, and tile results"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+keywords = ["ceramic", "pottery", "glaze", "glaze-logging", "cli"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Chemistry",
+]
+
+[project.scripts]
+pottery-glaze-log = "pottery_glaze_log.cli:main"
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7",
+]

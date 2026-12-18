@@ -166,7 +166,7 @@ def cmd_troubleshoot(args):
         defect = found[0]
     if args.defect:
         defect = args.defect
-    ollama_troubleshoot(defect, args.cone)
+    ollama_troubleshoot(defect, args.cone, args.endpoint)
 
 
 def build_parser():
@@ -221,6 +221,8 @@ def build_parser():
     p_troubleshoot.add_argument("--tile-id", required=True, help="Tile ID")
     p_troubleshoot.add_argument("--cone", type=int, default=6, help="Firing cone")
     p_troubleshoot.add_argument("--defect", default=None, help="Known defect name (auto-detect if omitted)")
+    p_troubleshoot.add_argument("--endpoint", default=None,
+                                help="OpenAI-compatible endpoint base URL (default: OLLAMA_URL or http://localhost:11434)")
 
     return parser
 
